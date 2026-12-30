@@ -7,6 +7,7 @@ import { buildArtworkMounts } from './scene/artworkMounts.js';
 import { createNavigationController } from './scene/navigation.js';
 import { createLightbox } from './ui/lightbox.js';
 import { createGalleryHUD } from './ui/hud.js';
+import { createMovementControls } from './ui/movementControls.js';
 
 function createTwilightSkyDome() {
   const geo = new THREE.SphereGeometry(85, 24, 16);
@@ -85,6 +86,7 @@ function init() {
   });
 
   let hud;
+  let movementControls;
   navigation = createNavigationController({
     camera,
     domElement: renderer.domElement,
@@ -93,16 +95,22 @@ function init() {
     walkableZones: interior.walkableZones,
     clickableArtworks,
     onSelectExhibit: (ex) => lightbox.openByExhibit(ex),
-    onModeChange: (nextMode) => hud?.setMode(nextMode),
+    onModeChange: (nextMode) => {
+      hud?.setMode(nextMode);
+      movementControls?.setMode(nextMode);
+    },
     onHallChange: (hallId) => hud?.setHall(hallId),
     setDoorOpenProgress: exterior.setDoorOpenProgress,
   });
+
+  movementControls = createMovementControls(navigation);
 
   hud = createGalleryHUD({
     exhibition: galleryData.exhibition,
     exhibits: galleryData.exhibits,
     navigation,
     lightbox,
+    onToggleMovePanel: () => movementControls.toggle(),
   });
 
   // Expose lightweight helper for automated QA verification
@@ -133,6 +141,7 @@ function init() {
     const dt = clock.getDelta();
     navigation.update(dt);
     hud.updateMapMarker();
+    movementControls.updateTelemetry();
     renderer.render(scene, camera);
 
     if (!firstFrameRendered) {

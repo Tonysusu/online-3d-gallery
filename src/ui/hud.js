@@ -15,6 +15,7 @@ export function createGalleryHUD({
   exhibits,
   navigation,
   lightbox,
+  onToggleMovePanel,
 }) {
   // 1. Exterior Landing Overlay (故宮入口進場卡片)
   const landing = document.createElement('div');
@@ -46,12 +47,13 @@ export function createGalleryHUD({
       <div class="hud-buttons">
         <button type="button" class="hud-btn" data-drawer="map">展廳地圖</button>
         <button type="button" class="hud-btn" data-drawer="catalog">作品總覽</button>
+        <button type="button" class="hud-btn btn-move-settings">移動設定</button>
         <button type="button" class="hud-btn" data-drawer="about">關於本展</button>
         <button type="button" class="hud-btn hud-btn-outline btn-back-exterior">回到門口</button>
       </div>
     </div>
     <div class="hud-hint">
-      拖曳畫面環視 · 點擊地板移動（或使用方向鍵／WASD）· 點擊牆面作品放大檢視
+      拖曳環視 · 點擊地板／滾輪／方向鍵移動 · 可點「移動設定」微調步速
     </div>
   `;
   document.body.appendChild(hud);
@@ -79,6 +81,7 @@ export function createGalleryHUD({
 
   function closeDrawer() {
     drawerBackdrop.classList.add('hidden');
+    document.body.classList.remove('drawer-open');
     activeDrawer = null;
     playerMarkerEl = null;
   }
@@ -316,6 +319,7 @@ export function createGalleryHUD({
     if (type === 'map') renderMapDrawer();
     else if (type === 'catalog') renderCatalogDrawer('all');
     else if (type === 'about') renderAboutDrawer();
+    document.body.classList.add('drawer-open');
     drawerBackdrop.classList.remove('hidden');
   }
 
@@ -328,6 +332,9 @@ export function createGalleryHUD({
 
   hud.querySelectorAll('[data-drawer]').forEach((btn) => {
     btn.addEventListener('click', () => openDrawer(btn.dataset.drawer));
+  });
+  hud.querySelector('.btn-move-settings')?.addEventListener('click', () => {
+    onToggleMovePanel?.();
   });
   hud.querySelector('.btn-back-exterior').addEventListener('click', () => {
     closeDrawer();
