@@ -331,7 +331,8 @@ export function createNavigationController({
 
     const baseSens = e.pointerType === 'touch' ? 0.0046 : 0.0032;
     const sens = baseSens * config.lookSensitivity;
-    const dir = config.invertDrag ? -1 : 1;
+    // Default (invertDrag=false): drag left turns camera left (scene shifts right), drag up looks up
+    const dir = config.invertDrag ? 1 : -1;
 
     targetYaw += dx * sens * dir;
     targetPitch += dy * sens * dir;
